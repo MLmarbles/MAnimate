@@ -292,3 +292,45 @@ bool Editor::isLayerVisible(int frameIndex, int layerIndex) const {
 const Canvas& Editor::getLayerCanvas(int frameIndex, int layerIndex) const {
     return timeline_.getFrame(frameIndex).getLayerStack().getLayer(layerIndex).getCanvas();
 }
+
+// r
+
+void Editor::restoreFrame(const std::string& frameId) {
+    Frame frame(
+        getWidth(),
+        getHeight(),
+        frameId,
+        InitializationMode::Empty
+    );
+
+    timeline_.addFrame(std::move(frame));
+}
+
+void Editor::restoreLayer(
+    int frameIndex,
+    const std::string& layerId,
+    const std::string& name,
+    float opacity,
+    bool visible
+    ) {
+      Layer layer(timeline_.getWidth(), timeline_.getHeight(), layerId);
+      
+      layer.setName(name);
+      layer.setOpacity(opacity);
+      layer.setVisible(visible);
+
+      timeline_.getFrame(frameIndex).getLayerStack().addLayer(std::move(layer));
+    }
+
+
+void Editor::restoreLayerPixels(
+    int frameIndex,
+    int layerIndex,
+    const std::vector<uint8_t>& data
+) {
+    Layer& layer = timeline_.getFrame(frameIndex)
+        .getLayerStack().getLayer(layerIndex);
+
+    layer.getCanvas().importRGBA(data);
+    layer.markClean();
+}

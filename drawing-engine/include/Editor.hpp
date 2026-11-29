@@ -78,5 +78,22 @@ class Editor {
         float getLayerOpacity(int frameIndex, int layerIndex) const;
         bool isLayerVisible(int frameIndex, int layerIndex) const;
         const Canvas& getLayerCanvas(int frameIndex, int layerIndex) const;
+
+        // reconstruction
+        void restoreFrame(const std::string& frameId);
+
+        void restoreLayer(
+            int frameIndex,
+            const std::string& layerId,
+            const std::string& name,
+            float opacity,
+            bool visible
+        );
+
+        void restoreLayerPixels(
+            int frameIndex,
+            int layerIndex,
+            const std::vector<uint8_t>& data
+        );
 };
 
