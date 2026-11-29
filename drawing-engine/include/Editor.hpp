@@ -15,6 +15,7 @@ class Editor {
         BrushTool brush_;
         EraserTool eraser_;
         Tool* activeTool_;
+        bool isLoading_;
 
     public:
         Editor(int width, int height, InitializationMode mode = InitializationMode::Default);
@@ -95,5 +96,21 @@ class Editor {
             int layerIndex,
             const std::vector<uint8_t>& data
         );
+
+        // rgba
+        std::vector<uint8_t> exportLayerRGBA(
+            int frameIndex,
+            int layerIndex
+        ) const;
+
+        std::vector<uint8_t> exportRenderRGBA();
+
+        // loading
+        void finishLoading();
+
+        bool isLoading() const;
+
+        void requireLoading() const;
+        void requireReady() const;
 };
 

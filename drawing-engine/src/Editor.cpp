@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <string>
 #include "InitializationMode.hpp"
+#include <stdexcept>
 
 Editor::Editor(int width, int height, InitializationMode mode) 
     : timeline_(width, height, mode),
@@ -12,35 +13,42 @@ Editor::Editor(int width, int height, InitializationMode mode)
       fps_(12),
       brush_(),
       eraser_(),
-      activeTool_(nullptr)
+      activeTool_(nullptr),
+      isLoading_(mode == InitializationMode::Empty)
 {}
 
 void Editor::addFrame() {
+    requireReady();
     timeline_.addFrame();
     activeLayerIndex_ = 0;
 }
 
 void Editor::duplicateFrame() {
+    requireReady();
     timeline_.duplicateFrame();
     activeLayerIndex_ = 0;
 }
 
 void Editor::removeCurrentFrame() {
+    requireReady();
     timeline_.removeFrame(timeline_.getCurrentFrameIndex());
     activeLayerIndex_ = 0;
 }
 
 void Editor::nextFrame() {
+    requireReady();
     timeline_.nextFrame();
     activeLayerIndex_ = 0;
 }
 
 void Editor::previousFrame() {
+    requireReady();
     timeline_.previousFrame();
     activeLayerIndex_ = 0;
 }
 
 int Editor::getCurrentFrameIndex() const {
+    requireReady();
     return timeline_.getCurrentFrameIndex();
 }
 
@@ -49,10 +57,12 @@ int Editor::getFrameCount() const {
 }
 
 LayerStack& Editor::getLayerStack() {
+    requireReady();
     return timeline_.getCurrentFrame().getLayerStack();
 }
 
 void Editor::addLayer() {
+    requireReady();
     getLayerStack().addLayer();
     int layerIndexes = getLayerStack().getLayerIndexes();
 
@@ -64,6 +74,7 @@ void Editor::addLayer() {
 }
 
 void Editor::removeCurrentLayer() {
+    requireReady();
     if (getLayerStack().getLayerIndexes() > 0) {
         getLayerStack().removeLayer(activeLayerIndex_);
         activeLayerIndex_ = std::min(
@@ -74,34 +85,41 @@ void Editor::removeCurrentLayer() {
 }
 
 void Editor::nextLayer() {
+    requireReady();
     if (activeLayerIndex_ < getLayerStack().getLayerIndexes()) {
         activeLayerIndex_++;
     }
 }
 
 void Editor::previousLayer() {
+    requireReady();
     if (activeLayerIndex_ > 0) {
         activeLayerIndex_--;
     }
 }
 
 int Editor::getActiveLayerIndex() const {
+    requireReady();
     return activeLayerIndex_;
 }
 
 void Editor::changeLayerOpacity(float amount) {
+    requireReady();
     getActiveLayer().setOpacity(amount);
 }
 
 void Editor::toggleLayerVisibility() {
+    requireReady();
     getActiveLayer().toggleVisible();
 }
 
 Layer& Editor::getActiveLayer() {
+    requireReady();
     return getLayerStack().getLayer(activeLayerIndex_);
 }
 
 void Editor::moveLayerUp() {
+    requireReady();
     int newIndex = activeLayerIndex_ + 1;
 
     if (newIndex <= getLayerStack().getLayerIndexes()) {
@@ -111,6 +129,7 @@ void Editor::moveLayerUp() {
 }
 
 void Editor::moveLayerDown() {
+    requireReady();
     int newIndex = activeLayerIndex_ - 1;
 
     if (newIndex >= 0) {
@@ -120,6 +139,7 @@ void Editor::moveLayerDown() {
 }
 
 void Editor::moveFrameLeft() {
+    requireReady();
     int index = timeline_.getCurrentFrameIndex();
 
     if (index > 0) {
@@ -128,6 +148,7 @@ void Editor::moveFrameLeft() {
 }
 
 void Editor::moveFrameRight() {
+    requireReady();
     int index = timeline_.getCurrentFrameIndex();
 
     if (index < timeline_.getFrameCount() - 1) {
@@ -136,18 +157,21 @@ void Editor::moveFrameRight() {
 }
 
 void Editor::undo() {
+    requireReady();
     Layer& layer = getLayerStack().getLayer(activeLayerIndex_);
     layer.getHistory().undo(layer.getCanvas());
     layer.markDirty();
 }
 
 void Editor::redo() {
+    requireReady();
     Layer& layer = getLayerStack().getLayer(activeLayerIndex_);
     layer.getHistory().redo(layer.getCanvas());
     layer.markDirty();
 }
 
 void Editor::onMouseDown(int x, int y, bool useEraser) {
+    requireReady();
     if (isPlaying_) return;
     Layer& layer = getActiveLayer();
     Canvas& canvas = layer.getCanvas();
@@ -158,6 +182,7 @@ void Editor::onMouseDown(int x, int y, bool useEraser) {
 }
 
 void Editor::onMouseMove(int x, int y) {
+    requireReady();
     if (isPlaying_) return;
     if (activeTool_ != nullptr) {
         activeTool_->onMouseMove(getActiveLayer().getCanvas(), x, y);
@@ -166,6 +191,7 @@ void Editor::onMouseMove(int x, int y) {
 }
 
 void Editor::onMouseUp(int x, int y) {
+    requireReady();
     if (isPlaying_) return;
     if (activeTool_ != nullptr) {
         activeTool_->onMouseUp(getActiveLayer().getCanvas(), x, y);
@@ -175,10 +201,12 @@ void Editor::onMouseUp(int x, int y) {
 }
 
 void Editor::togglePlayback() {
+    requireReady();
     isPlaying_ = !isPlaying_;
 }
 
 bool Editor::isPlaying() const {
+    requireReady();
     return isPlaying_;
 }
 
@@ -191,6 +219,7 @@ int Editor::getFPS() const {
 }
 
 void Editor::advancePlaybackFrame() {
+    requireReady();
     if (timeline_.getCurrentFrameIndex() == timeline_.getFrameCount() - 1) {
         timeline_.goToFrame(0);
     } else {
@@ -200,14 +229,17 @@ void Editor::advancePlaybackFrame() {
 }
 
 void Editor::toggleOnionMode() {
+    requireReady();
     onionMode_ = !onionMode_;
 }
 
 bool Editor::isOnionMode() const {
+    requireReady();
     return onionMode_;
 }
 
 Canvas Editor::render() {
+    requireReady();
     Canvas composite = getLayerStack().composite();
     Canvas displayCanvas(composite.getWidth(), composite.getHeight());
     displayCanvas.clear(Color{255, 255, 255, 255}.pack());
@@ -237,17 +269,20 @@ Canvas Editor::render() {
 }
 
 void Editor::goToFrame(int index) {
+    requireReady();
     activeLayerIndex_ = 0;
     timeline_.goToFrame(index);
 }
 
 void Editor::selectLayer(int newIndex) {
+    requireReady();
     if (newIndex >= 0 && newIndex <= getLayerStack().getLayerIndexes()) {
         activeLayerIndex_ = newIndex;
     }
 }
 
 int Editor::getLayerCount() {
+    requireReady();
     return timeline_.getCurrentFrame().getLayerStack().getLayerIndexes()+1;
 }
 
@@ -296,6 +331,7 @@ const Canvas& Editor::getLayerCanvas(int frameIndex, int layerIndex) const {
 // r
 
 void Editor::restoreFrame(const std::string& frameId) {
+    requireLoading();
     Frame frame(
         getWidth(),
         getHeight(),
@@ -313,6 +349,7 @@ void Editor::restoreLayer(
     float opacity,
     bool visible
     ) {
+    requireLoading();
       Layer layer(timeline_.getWidth(), timeline_.getHeight(), layerId);
       
       layer.setName(name);
@@ -328,9 +365,63 @@ void Editor::restoreLayerPixels(
     int layerIndex,
     const std::vector<uint8_t>& data
 ) {
+    requireLoading();
     Layer& layer = timeline_.getFrame(frameIndex)
         .getLayerStack().getLayer(layerIndex);
 
     layer.getCanvas().importRGBA(data);
     layer.markClean();
+}
+
+std::vector<uint8_t> Editor::exportLayerRGBA(
+    int frameIndex,
+    int layerIndex
+) const {
+    requireReady();
+    return getLayerCanvas(frameIndex, layerIndex).exportRGBA();
+}
+
+std::vector<uint8_t> Editor::exportRenderRGBA() {
+    requireReady();
+    return render().exportRGBA();
+}
+
+void Editor::finishLoading() {
+    requireLoading();
+    if (getFrameCount() == 0) {
+        throw std::logic_error("Project must contain at least one frame");
+    }
+
+    for (int i = 0; i < getFrameCount(); ++i) {
+        if (getLayerCount(i) == 0) {
+            throw std::logic_error("Every frame must contain at least one layer");
+        }
+    }
+
+    for (int i = 0; i < getFrameCount(); ++i) {
+        for (int j = 0; j < getLayerCount(i); ++j) {
+            markLayerClean(i, j);
+        }
+    }
+
+    timeline_.goToFrame(0);
+    activeLayerIndex_ = 0;
+    isLoading_ = false;
+}
+
+bool Editor::isLoading() const {
+    return isLoading_;
+}
+
+// guard clauses
+void Editor::requireLoading() const {
+    if (!isLoading_) {
+        throw std::logic_error("Editor is not loading");
+    }
+}
+
+void Editor::requireReady() const {
+    if (isLoading_) {
+        throw std::logic_error("Editor is still loading");
+    }
 }
