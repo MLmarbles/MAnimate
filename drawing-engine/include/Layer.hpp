@@ -1,6 +1,7 @@
 #include "Canvas.hpp"
 #pragma once
 #include "History.hpp"
+#include <cstdint>
 #include <string>
 
 class Layer{
@@ -12,7 +13,8 @@ class Layer{
         History history_;
         std::string name_ = "Layer";
 
-        bool dirty_ = true;
+        uint64_t revision_ = 1;
+        uint64_t savedRevision_ = 0;
 
     public:
         Layer(int width, int height);
@@ -34,5 +36,6 @@ class Layer{
 
         bool isDirty() const;
         void markDirty();
-        void markClean();
+        void markClean(uint64_t savedRevision);
+        uint64_t getRevision() const;
 };

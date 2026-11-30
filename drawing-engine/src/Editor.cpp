@@ -312,8 +312,12 @@ bool Editor::isLayerDirty(int frameIndex, int layerIndex) const {
     return timeline_.getFrame(frameIndex).getLayerStack().getLayer(layerIndex).isDirty();
 }
 
-void Editor::markLayerClean(int frameIndex, int layerIndex) {
-    timeline_.getFrame(frameIndex).getLayerStack().getLayer(layerIndex).markClean();
+uint64_t Editor::getLayerRevision(int frameIndex, int layerIndex) const {
+    return timeline_.getFrame(frameIndex).getLayerStack().getLayer(layerIndex).getRevision();
+}
+
+void Editor::markLayerClean(int frameIndex, int layerIndex, uint64_t savedRevision) {
+    timeline_.getFrame(frameIndex).getLayerStack().getLayer(layerIndex).markClean(savedRevision);
 }
 
 float Editor::getLayerOpacity(int frameIndex, int layerIndex) const {
@@ -370,7 +374,7 @@ void Editor::restoreLayerPixels(
         .getLayerStack().getLayer(layerIndex);
 
     layer.getCanvas().importRGBA(data);
-    layer.markClean();
+    layer.markClean(layer.getRevision());
 }
 
 std::vector<uint8_t> Editor::exportLayerRGBA(
@@ -400,7 +404,7 @@ void Editor::finishLoading() {
 
     for (int i = 0; i < getFrameCount(); ++i) {
         for (int j = 0; j < getLayerCount(i); ++j) {
-            markLayerClean(i, j);
+            markLayerClean(i, j, getLayerRevision(i, j));
         }
     }
 

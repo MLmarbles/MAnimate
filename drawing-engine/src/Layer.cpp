@@ -2,6 +2,7 @@
 #include "History.hpp"
 #include "UUID.h"
 #include <algorithm>
+#include <stdexcept>
 #include <utility>
 
 Layer::Layer(int width, int height) 
@@ -17,7 +18,8 @@ const std::string& Layer::getId() const {
 Layer Layer::duplicate() const {
     Layer duplicate = *this;
     duplicate.id_ = UUID::generate();
-    duplicate.markDirty();
+    duplicate.revision_ = 1;
+    duplicate.savedRevision_ = 0;
     return duplicate;
 }
 
@@ -64,14 +66,22 @@ void Layer::setName(const std::string& name) {
     }
 }
 
-bool Layer::isDirty() const {
-    return dirty_;
-}
-
 void Layer::markDirty() {
-    dirty_ = true;
+    ++revision_;
 }
 
-void Layer::markClean() {
-    dirty_ = false;
+bool Layer::isDirty() const {
+    return revision_ != savedRevision_;
+}
+
+void Layer::markClean(uint64_t savedRevision) {
+    if (savedRevision > revision_) {
+        throw std::invalid_argument("invalid saved revision");
+    }
+
+    savedRevision_ = std::max(savedRevision_, savedRevision);
+}
+
+uint64_t Layer::getRevision() const {
+    return revision_;
 }

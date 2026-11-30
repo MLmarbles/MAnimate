@@ -4,6 +4,7 @@
 #include "EraserTool.hpp"
 #include "Tool.hpp"
 #include "InitializationMode.hpp"
+#include <cstdint>
 
 class Editor {
     private:
@@ -74,7 +75,8 @@ class Editor {
         std::string getLayerId(int frameIndex, int layerIndex) const;
 
         bool isLayerDirty(int frameIndex, int layerIndex) const;
-        void markLayerClean(int frameIndex, int layerIndex);
+        uint64_t getLayerRevision(int frameIndex, int layerIndex) const;
+        void markLayerClean(int frameIndex, int layerIndex, uint64_t savedRevision);
 
         float getLayerOpacity(int frameIndex, int layerIndex) const;
         bool isLayerVisible(int frameIndex, int layerIndex) const;
