@@ -1,6 +1,6 @@
 #pragma once
 
-#include "canvas.hpp"
+#include "Canvas.hpp"
 #include <vector>
 
 class History {

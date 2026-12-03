@@ -1,12 +1,28 @@
 #include "Canvas.hpp"
+#include <algorithm>
+#include <limits>
 #include <stdexcept>
 #include <Color.hpp>
-#include <stdexcept>
+
+std::size_t Canvas::validateDimensions(std::size_t width, std::size_t height) {
+    const auto maxDimension = static_cast<std::size_t>(std::numeric_limits<int>::max());
+    if (width == 0 || height == 0 || width > maxDimension || height > maxDimension) {
+        throw std::invalid_argument("Canvas dimensions must be positive and fit in an int");
+    }
+
+    const auto maxPixels = std::min(
+        std::vector<std::uint32_t>().max_size(),
+        std::vector<uint8_t>().max_size() / 4);
+    if (width > maxPixels / height) {
+        throw std::length_error("Canvas dimensions exceed pixel or RGBA capacity");
+    }
+    return width * height;
+}
 
 Canvas::Canvas(std::size_t width, std::size_t height)
         : width_{width},
         height_{height},
-        pixels_(width_ * height_)
+        pixels_(validateDimensions(width_, height_))
     {}
 
 std::size_t Canvas::getWidth() const{

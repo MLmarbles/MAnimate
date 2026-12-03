@@ -11,6 +11,9 @@ class Canvas {
     public:
         Canvas(std::size_t width, std::size_t height);
 
+        // pixel count after checking dimensions and RGBA capacity
+        static std::size_t validateDimensions(std::size_t width, std::size_t height);
+
         std::size_t getWidth() const;
         std::size_t getHeight() const;
 

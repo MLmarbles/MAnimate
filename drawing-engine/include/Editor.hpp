@@ -5,6 +5,7 @@
 #include "Tool.hpp"
 #include "InitializationMode.hpp"
 #include <cstdint>
+#include <string>
 
 class Editor {
     private:
@@ -35,6 +36,9 @@ class Editor {
         void nextLayer();
         void previousLayer();
         int getActiveLayerIndex() const;
+
+        std::string getLayerName(int layerIndex) const;
+        void setLayerName(int layerIndex, const std::string& name);
 
         void changeLayerOpacity(float amount);
         void toggleLayerVisibility();

@@ -24,7 +24,7 @@ Layer Layer::duplicate() const {
 }
 
 void Layer::setOpacity(float opacity) {
-    opacity_ = std::clamp(opacity_ + opacity, 0.0f, 1.0f);
+    opacity_ = std::clamp(opacity, 0.0f, 1.0f);
 }
 
 void Layer::toggleVisible() {

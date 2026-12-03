@@ -1,6 +1,7 @@
 # CMake build directories
-build/
-cmake-build-*/
+drawing-engine/build/
+drawing-engine/build-native/
+drawing-engine/build-wasm/
 
 # CMake generated files
 CMakeCache.txt

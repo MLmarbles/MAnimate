@@ -8,6 +8,7 @@
 Timeline::Timeline(int width, int height, InitializationMode mode)
     : width_(width), height_(height)
 {
+    Canvas::validateDimensions(width, height);
     if (mode == InitializationMode::Default) {
         frames_.emplace_back(width_, height_);
     }
@@ -26,6 +27,10 @@ void Timeline::addFrame(Frame frame) {
 void Timeline::removeFrame(int index) {
     if (index < 0 || index >= frames_.size()) {
         throw std::out_of_range("Invalid frame index");
+    }
+
+    if (frames_.size() == 1) {
+        throw std::logic_error("Cannot delete the final frame");
     }
 
     frames_.erase(frames_.begin() + index);

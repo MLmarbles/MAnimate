@@ -105,7 +105,17 @@ int Editor::getActiveLayerIndex() const {
 
 void Editor::changeLayerOpacity(float amount) {
     requireReady();
-    getActiveLayer().setOpacity(amount);
+    Layer& layer = getActiveLayer();
+    layer.setOpacity(layer.getOpacity() + amount);
+}
+
+std::string Editor::getLayerName(int layerIndex) const {
+    requireReady();
+    return timeline_.getCurrentFrame().getLayerStack().getLayer(layerIndex).getName();
+}
+
+void Editor::setLayerName(int layerIndex, const std::string& name) {
+    getLayerStack().getLayer(layerIndex).setName(name);
 }
 
 void Editor::toggleLayerVisibility() {

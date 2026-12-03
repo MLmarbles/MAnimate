@@ -26,7 +26,29 @@ target_include_directories(drawing_engine_core PUBLIC
 
 if(EMSCRIPTEN)
 
-    # webass targets
+    target_compile_options(drawing_engine_core PUBLIC -fexceptions)
+
+    add_executable(drawing_engine_web
+        bindings/bindings.cpp
+    )
+
+    target_link_libraries(drawing_engine_web PRIVATE
+        drawing_engine_core
+    )
+
+    target_link_options(drawing_engine_web PRIVATE
+        --bind
+        --no-entry
+        -sMODULARIZE=1
+        -sEXPORT_ES6=1
+        -sALLOW_MEMORY_GROWTH=1
+        -fexceptions
+        -sEXPORTED_RUNTIME_METHODS=getExceptionMessage,decrementExceptionRefcount
+    )
+
+    set_target_properties(drawing_engine_web PROPERTIES
+        SUFFIX ".js"
+    )
 
 else()
 
