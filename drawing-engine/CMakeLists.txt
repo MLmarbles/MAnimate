@@ -44,6 +44,7 @@ if(EMSCRIPTEN)
         -sALLOW_MEMORY_GROWTH=1
         -fexceptions
         -sEXPORTED_RUNTIME_METHODS=getExceptionMessage,decrementExceptionRefcount
+        --emit-tsd "${CMAKE_CURRENT_BINARY_DIR}/drawing_engine_web.d.ts"
     )
 
     set_target_properties(drawing_engine_web PROPERTIES

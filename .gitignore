@@ -79,3 +79,6 @@ coverage/
 
 # Local configuration
 *.local
+
+# Generated WebAssembly artifacts
+frontend/src/engine/wasm/
