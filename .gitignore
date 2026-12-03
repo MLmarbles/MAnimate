@@ -56,3 +56,26 @@ ENV/
 .env
 .env.*
 !.env.example
+
+# Node.js dependencies
+node_modules/
+
+# React / Vite build output
+dist/
+dist-ssr/
+.vite/
+
+# ESLint cache
+.eslintcache
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Test coverage
+coverage/
+
+# npm cache
+.npm/
+
+# Local configuration
+*.local
