@@ -1,27 +1,11 @@
-import { useState } from "react";
 import { useEditor } from "./hooks/useEditor";
+import { DrawingCanvas } from "./components/editor/DrawingCanvas";
 
 function App() {
-    const { editorRef, isLoading, error } = useEditor(800, 600);
+    const width = 800;
+    const height = 600;
 
-    const [frameCount, setFrameCount] = useState<number | null>(null);
-    const [dimensions, setDimensions] = useState("");
-
-    function inspectEngine() {
-        const editor = editorRef.current;
-        if (!editor) return;
-
-        setDimensions(`${editor.getWidth()} × ${editor.getHeight()}`);
-        setFrameCount(editor.getFrameCount());
-    }
-
-    function addFrame() {
-        const editor = editorRef.current;
-        if (!editor) return;
-
-        editor.addFrame();
-        setFrameCount(editor.getFrameCount());
-    }
+    const { editorRef, isLoading, error } = useEditor(width, height);
 
     if (isLoading) {
         return <p>Loading drawing engine...</p>;
@@ -34,14 +18,12 @@ function App() {
     return (
         <main>
             <h1>MAnimate</h1>
-            <p>Drawing engine initialized successfully.</p>
 
-            <button onClick={inspectEngine}>Inspect engine</button>
-
-            <p>Dimensions: {dimensions || "Not inspected"}</p>
-            <p>Frame count: {frameCount ?? "Not inspected"}</p>
-
-            <button onClick={addFrame}>Add Frame</button>
+            <DrawingCanvas
+                editorRef={editorRef}
+                width={width}
+                height={height}
+            />
         </main>
     );
 }
