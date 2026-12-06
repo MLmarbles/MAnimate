@@ -8,22 +8,25 @@
 
 using namespace emscripten;
 
+EMSCRIPTEN_DECLARE_VAL_TYPE(Uint8Array);
+
 namespace {
 
-val copyRGBA(const std::vector<uint8_t>& pixels) {
-    return val::global("Uint8Array").new_(
-        val(typed_memory_view(pixels.size(), pixels.data())));
+Uint8Array copyRGBA(const std::vector<uint8_t>& pixels) {
+    return Uint8Array(
+        val::global("Uint8Array").new_(val(typed_memory_view(pixels.size(), pixels.data())))
+    );
 }
 
-val exportLayerRGBA(const Editor& editor, int frameIndex, int layerIndex) {
+Uint8Array exportLayerRGBA(const Editor& editor, int frameIndex, int layerIndex) {
     return copyRGBA(editor.exportLayerRGBA(frameIndex, layerIndex));
 }
 
-val exportRenderRGBA(Editor& editor) {
+Uint8Array exportRenderRGBA(Editor& editor) {
     return copyRGBA(editor.exportRenderRGBA());
 }
 
-void restoreLayerPixels(Editor& editor, int frameIndex, int layerIndex, val data) {
+void restoreLayerPixels(Editor& editor, int frameIndex, int layerIndex, Uint8Array data) {
     editor.requireLoading();
     const val uint8Array = val::global("Uint8Array");
     if (!data.instanceof(uint8Array)) {
@@ -48,6 +51,8 @@ void restoreLayerPixels(Editor& editor, int frameIndex, int layerIndex, val data
 }
 
 EMSCRIPTEN_BINDINGS(manimate) {
+
+    register_type<Uint8Array>("Uint8Array");
 
     enum_<InitializationMode>("InitializationMode")
         .value("Default", InitializationMode::Default)
