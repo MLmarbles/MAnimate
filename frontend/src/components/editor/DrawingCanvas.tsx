@@ -1,17 +1,22 @@
 import { useEffect, useRef, useCallback } from "react";
 import type { RefObject, PointerEvent } from "react";
 import type { Editor } from "../../engine/wasm/drawing_engine_web.js";
+import type { Tool } from "../../types/editor";
 
 interface DrawingCanvasProps {
     editorRef: RefObject<Editor | null>;
     width: number;
     height: number;
+    selectedTool: Tool;
+    renderVersion: number;
 }
 
 export function DrawingCanvas({
     editorRef,
     width,
-    height
+    height,
+    selectedTool,
+    renderVersion
 }: DrawingCanvasProps) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const activePointer = useRef<number | null>(null);
@@ -39,7 +44,7 @@ export function DrawingCanvas({
 
     useEffect(() => {
         renderCanvas();
-    }, [renderCanvas]);
+    }, [renderCanvas, renderVersion]);
 
     function getCoordinates(
         event: PointerEvent<HTMLCanvasElement>
@@ -76,7 +81,7 @@ export function DrawingCanvas({
         event.currentTarget.setPointerCapture(event.pointerId);
         activePointer.current = event.pointerId;
 
-        editor.onMouseDown(x, y, false);
+        editor.onMouseDown(x, y, selectedTool === "eraser");
 
         renderCanvas();
     }
