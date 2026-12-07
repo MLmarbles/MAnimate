@@ -10,7 +10,13 @@ export interface LayerInfo {
 
 export interface EditorSnapshot {
     layers: LayerInfo[];
+    frames: FrameInfo[];
     activeLayerIndex: number;
     currentFrameIndex: number;
     frameCount: number;
+}
+
+export interface FrameInfo {
+    id: string;
+    index: number;
 }

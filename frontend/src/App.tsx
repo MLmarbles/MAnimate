@@ -4,6 +4,7 @@ import { DrawingCanvas } from "./components/editor/DrawingCanvas";
 import { Toolbar } from "./components/editor/Toolbar";
 import { LayerPanel } from "./components/editor/LayerPanel";
 import type { Tool } from "./types/editor";
+import { Timeline } from "./components/editor/Timeline";
 
 function App() {
     const width = 800;
@@ -116,6 +117,70 @@ function App() {
         synchronize();
     }
 
+    function handleAddFrame() {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        editor.addFrame();
+        synchronize();
+    }
+
+    function handleDuplicateFrame() {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        editor.duplicateFrame();
+        synchronize();
+    }
+
+    function handleRemoveFrame() {
+        const editor = editorRef.current;
+        if (!editor || editor.getFrameCount() <= 1) return;
+
+        editor.removeCurrentFrame();
+        synchronize();
+    }
+
+    function handleSelectFrame(index: number) {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        editor.goToFrame(index);
+        synchronize();
+    }
+
+    function handleNextFrame() {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        editor.nextFrame();
+        synchronize();
+    }
+
+    function handlePreviousFrame() {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        editor.previousFrame();
+        synchronize();
+    }
+
+    function handleMoveFrameLeft() {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        editor.moveFrameLeft();
+        synchronize();
+    }
+
+    function handleMoveFrameRight() {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        editor.moveFrameRight();
+        synchronize();
+    }
+
     if (isLoading) {
         return <p>Loading drawing engine...</p>;
     }
@@ -162,7 +227,20 @@ function App() {
                     onMoveLayerUp={handleMoveLayerUp}
                     onMoveLayerDown={handleMoveLayerDown}
                 />
+
             </div>
+                <Timeline
+                    frames={snapshot.frames}
+                    currentFrameIndex={snapshot.currentFrameIndex}
+                    onAddFrame={handleAddFrame}
+                    onDuplicateFrame={handleDuplicateFrame}
+                    onRemoveFrame={handleRemoveFrame}
+                    onSelectFrame={handleSelectFrame}
+                    onNextFrame={handleNextFrame}
+                    onPreviousFrame={handlePreviousFrame}
+                    onMoveFrameLeft={handleMoveFrameLeft}
+                    onMoveFrameRight={handleMoveFrameRight}
+                />
         </main>
     );
 }

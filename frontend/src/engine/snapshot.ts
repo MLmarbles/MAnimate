@@ -6,7 +6,9 @@ export function getEditorSnapshot(
 ): EditorSnapshot {
     const currentFrameIndex = editor.getCurrentFrameIndex();
     const layerCount = editor.getLayerCount();
+    const frameCount = editor.getFrameCount();
 
+    const frames: FrameInfo[] = [];
     const layers: LayerInfo[] = [];
 
     for (let i = 0; i < layerCount; i++) {
@@ -19,8 +21,16 @@ export function getEditorSnapshot(
         });
     }
 
+    for (let i = 0; i < frameCount; i++) {
+        frames.push({
+            id: editor.getFrameId(i),
+            index: i
+        })
+    }
+
     return {
         layers,
+        frames,
         activeLayerIndex: editor.getActiveLayerIndex(),
         currentFrameIndex,
         frameCount: editor.getFrameCount()
