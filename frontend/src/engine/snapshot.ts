@@ -1,5 +1,5 @@
 import type { Editor } from "./wasm/drawing_engine_web.js";
-import type { EditorSnapshot, LayerInfo } from "../types/editor";
+import type { EditorSnapshot, FrameInfo, LayerInfo } from "../types/editor";
 
 export function getEditorSnapshot(
     editor: Editor

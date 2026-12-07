@@ -5,6 +5,8 @@ import { Toolbar } from "./components/editor/Toolbar";
 import { LayerPanel } from "./components/editor/LayerPanel";
 import type { Tool } from "./types/editor";
 import { Timeline } from "./components/editor/Timeline";
+import { useLayerActions } from "./hooks/useLayerActions"
+import { useTimelineActions } from "./hooks/useTimelineActions";
 
 function App() {
     const width = 800;
@@ -39,147 +41,8 @@ function App() {
         requestRedraw();
     }
 
-    function handleAddLayer() {
-        const editor = editorRef.current;
-        if (!editor) return;
-
-        editor.addLayer();
-        synchronize();
-    }
-
-    function handleRemoveLayer() {
-        const editor = editorRef.current;
-        if (!editor || editor.getLayerCount() <= 1) return;
-
-        editor.removeCurrentLayer();
-        synchronize();
-    }
-
-    function handleSelectLayer(index: number) {
-        const editor = editorRef.current;
-        if (!editor) return;
-
-        editor.selectLayer(index);
-        refreshSnapshot();
-    }
-
-    function handleRenameLayer(index: number, name: string) {
-        const editor = editorRef.current;
-        if (!editor) return;
-
-        editor.setLayerName(index, name);
-        refreshSnapshot();
-    }
-
-    function handleToggleVisibility(index: number) {
-        const editor = editorRef.current;
-        if (!editor) return;
-
-        const previousIndex = editor.getActiveLayerIndex();
-
-        editor.selectLayer(index);
-
-        try {
-            editor.toggleLayerVisibility();
-        } finally {
-            editor.selectLayer(previousIndex);
-        }
-
-        synchronize();
-    }
-
-    function handleOpacityChange(opacity: number) {
-        const editor = editorRef.current;
-        if (!editor) return;
-
-        const currentOpacity = editor.getLayerOpacity(
-            editor.getCurrentFrameIndex(),
-            editor.getActiveLayerIndex()
-        );
-
-        editor.changeLayerOpacity(opacity - currentOpacity);
-        synchronize();
-    }
-
-    function handleMoveLayerUp() {
-        const editor = editorRef.current;
-        if (!editor) return;
-
-        editor.moveLayerUp();
-        synchronize();
-    }
-
-    function handleMoveLayerDown() {
-        const editor = editorRef.current;
-        if (!editor) return;
-
-        editor.moveLayerDown();
-        synchronize();
-    }
-
-    function handleAddFrame() {
-        const editor = editorRef.current;
-        if (!editor) return;
-
-        editor.addFrame();
-        synchronize();
-    }
-
-    function handleDuplicateFrame() {
-        const editor = editorRef.current;
-        if (!editor) return;
-
-        editor.duplicateFrame();
-        synchronize();
-    }
-
-    function handleRemoveFrame() {
-        const editor = editorRef.current;
-        if (!editor || editor.getFrameCount() <= 1) return;
-
-        editor.removeCurrentFrame();
-        synchronize();
-    }
-
-    function handleSelectFrame(index: number) {
-        const editor = editorRef.current;
-        if (!editor) return;
-
-        editor.goToFrame(index);
-        synchronize();
-    }
-
-    function handleNextFrame() {
-        const editor = editorRef.current;
-        if (!editor) return;
-
-        editor.nextFrame();
-        synchronize();
-    }
-
-    function handlePreviousFrame() {
-        const editor = editorRef.current;
-        if (!editor) return;
-
-        editor.previousFrame();
-        synchronize();
-    }
-
-    function handleMoveFrameLeft() {
-        const editor = editorRef.current;
-        if (!editor) return;
-
-        editor.moveFrameLeft();
-        synchronize();
-    }
-
-    function handleMoveFrameRight() {
-        const editor = editorRef.current;
-        if (!editor) return;
-
-        editor.moveFrameRight();
-        synchronize();
-    }
+    const layerActions = useLayerActions(editorRef, refreshSnapshot, synchronize);
+    const timelineActions = useTimelineActions(editorRef, synchronize);
 
     if (isLoading) {
         return <p>Loading drawing engine...</p>;
@@ -218,28 +81,28 @@ function App() {
                 <LayerPanel
                     layers={snapshot.layers}
                     activeLayerIndex={snapshot.activeLayerIndex}
-                    onAddLayer={handleAddLayer}
-                    onRemoveLayer={handleRemoveLayer}
-                    onSelectLayer={handleSelectLayer}
-                    onRenameLayer={handleRenameLayer}
-                    onToggleVisibility={handleToggleVisibility}
-                    onOpacityChange={handleOpacityChange}
-                    onMoveLayerUp={handleMoveLayerUp}
-                    onMoveLayerDown={handleMoveLayerDown}
+                    onAddLayer={layerActions.handleAddLayer}
+                    onRemoveLayer={layerActions.handleRemoveLayer}
+                    onSelectLayer={layerActions.handleSelectLayer}
+                    onRenameLayer={layerActions.handleRenameLayer}
+                    onToggleVisibility={layerActions.handleToggleVisibility}
+                    onOpacityChange={layerActions.handleOpacityChange}
+                    onMoveLayerUp={layerActions.handleMoveLayerUp}
+                    onMoveLayerDown={layerActions.handleMoveLayerDown}
                 />
 
             </div>
                 <Timeline
                     frames={snapshot.frames}
                     currentFrameIndex={snapshot.currentFrameIndex}
-                    onAddFrame={handleAddFrame}
-                    onDuplicateFrame={handleDuplicateFrame}
-                    onRemoveFrame={handleRemoveFrame}
-                    onSelectFrame={handleSelectFrame}
-                    onNextFrame={handleNextFrame}
-                    onPreviousFrame={handlePreviousFrame}
-                    onMoveFrameLeft={handleMoveFrameLeft}
-                    onMoveFrameRight={handleMoveFrameRight}
+                    onAddFrame={timelineActions.handleAddFrame}
+                    onDuplicateFrame={timelineActions.handleDuplicateFrame}
+                    onRemoveFrame={timelineActions.handleRemoveFrame}
+                    onSelectFrame={timelineActions.handleSelectFrame}
+                    onNextFrame={timelineActions.handleNextFrame}
+                    onPreviousFrame={timelineActions.handlePreviousFrame}
+                    onMoveFrameLeft={timelineActions.handleMoveFrameLeft}
+                    onMoveFrameRight={timelineActions.handleMoveFrameRight}
                 />
         </main>
     );
