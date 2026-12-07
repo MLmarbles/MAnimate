@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useEditor } from "./hooks/useEditor";
 import { DrawingCanvas } from "./components/editor/DrawingCanvas";
 import { Toolbar } from "./components/editor/Toolbar";
+import { LayerPanel } from "./components/editor/LayerPanel";
 import type { Tool } from "./types/editor";
 
 function App() {
@@ -14,6 +15,7 @@ function App() {
         error,
         snapshot,
         renderVersion,
+        refreshSnapshot,
         requestRedraw,
         synchronize
     } = useEditor(width, height);
@@ -44,6 +46,76 @@ function App() {
         synchronize();
     }
 
+    function handleRemoveLayer() {
+        const editor = editorRef.current;
+        if (!editor || editor.getLayerCount() <= 1) return;
+
+        editor.removeCurrentLayer();
+        synchronize();
+    }
+
+    function handleSelectLayer(index: number) {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        editor.selectLayer(index);
+        refreshSnapshot();
+    }
+
+    function handleRenameLayer(index: number, name: string) {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        editor.setLayerName(index, name);
+        refreshSnapshot();
+    }
+
+    function handleToggleVisibility(index: number) {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        const previousIndex = editor.getActiveLayerIndex();
+
+        editor.selectLayer(index);
+
+        try {
+            editor.toggleLayerVisibility();
+        } finally {
+            editor.selectLayer(previousIndex);
+        }
+
+        synchronize();
+    }
+
+    function handleOpacityChange(opacity: number) {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        const currentOpacity = editor.getLayerOpacity(
+            editor.getCurrentFrameIndex(),
+            editor.getActiveLayerIndex()
+        );
+
+        editor.changeLayerOpacity(opacity - currentOpacity);
+        synchronize();
+    }
+
+    function handleMoveLayerUp() {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        editor.moveLayerUp();
+        synchronize();
+    }
+
+    function handleMoveLayerDown() {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        editor.moveLayerDown();
+        synchronize();
+    }
+
     if (isLoading) {
         return <p>Loading drawing engine...</p>;
     }
@@ -57,8 +129,10 @@ function App() {
     }
 
     return (
-        <main>
-            <h1>MAnimate</h1>
+        <main className="min-h-screen bg-zinc-900 text-white p-4">
+            <h1 className="text-2xl font-bold mb-4">
+                MAnimate
+            </h1>
 
             <Toolbar
                 selectedTool={selectedTool}
@@ -67,26 +141,28 @@ function App() {
                 onRedo={handleRedo}
             />
 
-            <DrawingCanvas
-                editorRef={editorRef}
-                width={width}
-                height={height}
-                selectedTool={selectedTool}
-                renderVersion={renderVersion}
-            />
+            <div className="flex items-start gap-4">
+                <DrawingCanvas
+                    editorRef={editorRef}
+                    width={width}
+                    height={height}
+                    selectedTool={selectedTool}
+                    renderVersion={renderVersion}
+                />
 
-            <button onClick={handleAddLayer}>
-                Add Layer
-            </button>
-
-            <p>Layer count: {snapshot.layers.length}</p>
-            <p>Active layer: {snapshot.activeLayerIndex}</p>
-
-            {snapshot.layers.map(layer => (
-                <p key={layer.id}>
-                    {layer.index}: {layer.name}
-                </p>
-            ))}
+                <LayerPanel
+                    layers={snapshot.layers}
+                    activeLayerIndex={snapshot.activeLayerIndex}
+                    onAddLayer={handleAddLayer}
+                    onRemoveLayer={handleRemoveLayer}
+                    onSelectLayer={handleSelectLayer}
+                    onRenameLayer={handleRenameLayer}
+                    onToggleVisibility={handleToggleVisibility}
+                    onOpacityChange={handleOpacityChange}
+                    onMoveLayerUp={handleMoveLayerUp}
+                    onMoveLayerDown={handleMoveLayerDown}
+                />
+            </div>
         </main>
     );
 }
