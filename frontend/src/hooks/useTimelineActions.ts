@@ -14,7 +14,7 @@ export function useTimelineActions (
         synchronize();
     }
 
-        function handleDuplicateFrame() {
+    function handleDuplicateFrame() {
         const editor = editorRef.current;
         if (!editor) return;
 

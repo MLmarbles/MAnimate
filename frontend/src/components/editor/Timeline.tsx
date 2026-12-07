@@ -11,6 +11,10 @@ interface TimelineProps {
     onPreviousFrame: () => void;
     onMoveFrameLeft: () => void;
     onMoveFrameRight: () => void;
+    isPlaying: boolean;
+    fps: number;
+    onTogglePlayback: () => void;
+    onFPSChange: (fps: number) => void;
 }
 
 export function Timeline({
@@ -23,7 +27,11 @@ export function Timeline({
     onNextFrame,
     onPreviousFrame,
     onMoveFrameLeft,
-    onMoveFrameRight
+    onMoveFrameRight,
+    isPlaying,
+    fps,
+    onTogglePlayback,
+    onFPSChange
 }: TimelineProps) {
     const isFirstFrame = currentFrameIndex === 0;
     const isLastFrame = currentFrameIndex === frames.length - 1;
@@ -85,6 +93,25 @@ export function Timeline({
                 >
                     Next
                 </button>
+            </div>
+
+            <div>
+                <button onClick={onTogglePlayback}>
+                    {isPlaying ? "Pause" : "Play"}
+                </button>
+
+                <label htmlFor="fps">FPS:</label>
+
+                <input
+                    id="fps"
+                    type="number"
+                    min={1}
+                    max={60}
+                    value={fps}
+                    onChange={event =>
+                        onFPSChange(Number(event.target.value))
+                    }
+                />
             </div>
         </section>
     );

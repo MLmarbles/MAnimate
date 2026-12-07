@@ -14,6 +14,8 @@ export interface EditorSnapshot {
     activeLayerIndex: number;
     currentFrameIndex: number;
     frameCount: number;
+    isPlaying: boolean;
+    fps: number;
 }
 
 export interface FrameInfo {

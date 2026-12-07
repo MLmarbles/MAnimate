@@ -7,6 +7,7 @@ import type { Tool } from "./types/editor";
 import { Timeline } from "./components/editor/Timeline";
 import { useLayerActions } from "./hooks/useLayerActions"
 import { useTimelineActions } from "./hooks/useTimelineActions";
+import { usePlayback } from "./hooks/usePlayback";
 
 function App() {
     const width = 800;
@@ -43,6 +44,12 @@ function App() {
 
     const layerActions = useLayerActions(editorRef, refreshSnapshot, synchronize);
     const timelineActions = useTimelineActions(editorRef, synchronize);
+    const playback = usePlayback(
+        editorRef,
+        snapshot?.isPlaying ?? false,
+        snapshot?.fps ?? 12,
+        synchronize
+    );
 
     if (isLoading) {
         return <p>Loading drawing engine...</p>;
@@ -103,6 +110,10 @@ function App() {
                     onPreviousFrame={timelineActions.handlePreviousFrame}
                     onMoveFrameLeft={timelineActions.handleMoveFrameLeft}
                     onMoveFrameRight={timelineActions.handleMoveFrameRight}
+                    isPlaying={snapshot.isPlaying}
+                    fps={snapshot.fps}
+                    onTogglePlayback={playback.handleTogglePlayback}
+                    onFPSChange={playback.handleFPSChange}
                 />
         </main>
     );

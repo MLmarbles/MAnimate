@@ -33,6 +33,8 @@ export function getEditorSnapshot(
         frames,
         activeLayerIndex: editor.getActiveLayerIndex(),
         currentFrameIndex,
-        frameCount: editor.getFrameCount()
+        frameCount: editor.getFrameCount(),
+        isPlaying: editor.isPlaying(),
+        fps: editor.getFPS()
     };
 }
