@@ -8,14 +8,17 @@ function App() {
     const width = 800;
     const height = 600;
 
-    const { editorRef, isLoading, error } = useEditor(width, height);
+    const {
+        editorRef,
+        isLoading,
+        error,
+        snapshot,
+        renderVersion,
+        requestRedraw,
+        synchronize
+    } = useEditor(width, height);
 
     const [selectedTool, setSelectedTool] = useState<Tool>("brush");
-    const [renderVersion, setRenderVersion] = useState(0);
-
-    function requestRedraw() {
-        setRenderVersion(previous => previous + 1);
-    }
 
     function handleUndo() {
         const editor = editorRef.current;
@@ -33,12 +36,24 @@ function App() {
         requestRedraw();
     }
 
+    function handleAddLayer() {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        editor.addLayer();
+        synchronize();
+    }
+
     if (isLoading) {
         return <p>Loading drawing engine...</p>;
     }
 
     if (error) {
         return <p>Engine initialization failed: {error.message}</p>;
+    }
+
+    if (!snapshot) {
+        return <p>Editor unavailable.</p>;
     }
 
     return (
@@ -59,6 +74,19 @@ function App() {
                 selectedTool={selectedTool}
                 renderVersion={renderVersion}
             />
+
+            <button onClick={handleAddLayer}>
+                Add Layer
+            </button>
+
+            <p>Layer count: {snapshot.layers.length}</p>
+            <p>Active layer: {snapshot.activeLayerIndex}</p>
+
+            {snapshot.layers.map(layer => (
+                <p key={layer.id}>
+                    {layer.index}: {layer.name}
+                </p>
+            ))}
         </main>
     );
 }
