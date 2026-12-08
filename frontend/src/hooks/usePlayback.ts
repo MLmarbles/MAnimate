@@ -77,3 +77,9 @@ export function usePlayback (
         handleFPSChange
     };
 }
+
+export function stopPlayback(editor: Editor): void {
+    if (editor.isPlaying()) {
+        editor.togglePlayback();
+    }
+}

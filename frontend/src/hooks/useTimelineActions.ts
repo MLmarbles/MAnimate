@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 import type { Editor } from "../engine/wasm/drawing_engine_web.js";
+import { stopPlayback } from "./usePlayback.js";
 
 export function useTimelineActions (
     editorRef: RefObject<Editor | null>,
@@ -10,6 +11,8 @@ export function useTimelineActions (
         const editor = editorRef.current;
         if (!editor) return;
 
+        stopPlayback(editor);
+
         editor.addFrame();
         synchronize();
     }
@@ -17,6 +20,8 @@ export function useTimelineActions (
     function handleDuplicateFrame() {
         const editor = editorRef.current;
         if (!editor) return;
+
+        stopPlayback(editor);
 
         editor.duplicateFrame();
         synchronize();
@@ -26,6 +31,8 @@ export function useTimelineActions (
         const editor = editorRef.current;
         if (!editor || editor.getFrameCount() <= 1) return;
 
+        stopPlayback(editor);
+
         editor.removeCurrentFrame();
         synchronize();
     }
@@ -33,6 +40,8 @@ export function useTimelineActions (
     function handleSelectFrame(index: number) {
         const editor = editorRef.current;
         if (!editor) return;
+
+        stopPlayback(editor);
 
         editor.goToFrame(index);
         synchronize();
@@ -42,6 +51,8 @@ export function useTimelineActions (
         const editor = editorRef.current;
         if (!editor) return;
 
+        stopPlayback(editor);
+
         editor.nextFrame();
         synchronize();
     }
@@ -49,6 +60,8 @@ export function useTimelineActions (
     function handlePreviousFrame() {
         const editor = editorRef.current;
         if (!editor) return;
+
+        stopPlayback(editor);
 
         editor.previousFrame();
         synchronize();
@@ -58,6 +71,8 @@ export function useTimelineActions (
         const editor = editorRef.current;
         if (!editor) return;
 
+        stopPlayback(editor);
+
         editor.moveFrameLeft();
         synchronize();
     }
@@ -65,6 +80,8 @@ export function useTimelineActions (
     function handleMoveFrameRight() {
         const editor = editorRef.current;
         if (!editor) return;
+
+        stopPlayback(editor);
 
         editor.moveFrameRight();
         synchronize();

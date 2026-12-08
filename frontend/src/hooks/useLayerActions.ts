@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 import type { Editor } from "../engine/wasm/drawing_engine_web.js";
+import { stopPlayback } from "./usePlayback.js";
 
 export function useLayerActions(
     editorRef: RefObject<Editor | null>,
@@ -11,6 +12,8 @@ export function useLayerActions(
         const editor = editorRef.current;
         if (!editor) return;
 
+        stopPlayback(editor);
+
         editor.addLayer();
         synchronize();
     }
@@ -19,6 +22,8 @@ export function useLayerActions(
         const editor = editorRef.current;
         if (!editor || editor.getLayerCount() <= 1) return;
 
+        stopPlayback(editor);
+
         editor.removeCurrentLayer();
         synchronize();
     }
@@ -26,6 +31,8 @@ export function useLayerActions(
     function handleSelectLayer(index: number) {
         const editor = editorRef.current;
         if (!editor) return;
+
+        stopPlayback(editor);
 
         editor.selectLayer(index);
         refreshSnapshot();
@@ -42,6 +49,8 @@ export function useLayerActions(
     function handleToggleVisibility(index: number) {
         const editor = editorRef.current;
         if (!editor) return;
+
+        stopPlayback(editor);
 
         const previousIndex = editor.getActiveLayerIndex();
 
@@ -60,6 +69,8 @@ export function useLayerActions(
         const editor = editorRef.current;
         if (!editor) return;
 
+        stopPlayback(editor);
+
         const currentOpacity = editor.getLayerOpacity(
             editor.getCurrentFrameIndex(),
             editor.getActiveLayerIndex()
@@ -73,6 +84,8 @@ export function useLayerActions(
         const editor = editorRef.current;
         if (!editor) return;
 
+        stopPlayback(editor);
+
         editor.moveLayerDown();
         synchronize();
     }
@@ -80,6 +93,8 @@ export function useLayerActions(
     function handleMoveLayerUp() {
         const editor = editorRef.current;
         if (!editor) return;
+
+        stopPlayback(editor);
 
         editor.moveLayerUp();
         synchronize();

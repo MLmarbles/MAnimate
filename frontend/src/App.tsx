@@ -7,7 +7,7 @@ import type { Tool } from "./types/editor";
 import { Timeline } from "./components/editor/Timeline";
 import { useLayerActions } from "./hooks/useLayerActions"
 import { useTimelineActions } from "./hooks/useTimelineActions";
-import { usePlayback } from "./hooks/usePlayback";
+import { stopPlayback, usePlayback } from "./hooks/usePlayback";
 
 function App() {
     const width = 800;
@@ -30,6 +30,8 @@ function App() {
         const editor = editorRef.current;
         if (!editor) return;
 
+        stopPlayback(editor);
+
         editor.undo();
         requestRedraw();
     }
@@ -37,6 +39,8 @@ function App() {
     function handleRedo() {
         const editor = editorRef.current;
         if (!editor) return;
+
+        stopPlayback(editor);
 
         editor.redo();
         requestRedraw();

@@ -2,6 +2,7 @@ import { useEffect, useRef, useCallback } from "react";
 import type { RefObject, PointerEvent } from "react";
 import type { Editor } from "../../engine/wasm/drawing_engine_web.js";
 import type { Tool } from "../../types/editor";
+import { stopPlayback } from "../../hooks/usePlayback.js";
 
 interface DrawingCanvasProps {
     editorRef: RefObject<Editor | null>;
@@ -76,6 +77,8 @@ export function DrawingCanvas({
         if (!editor || activePointer.current !== null) return;
         if (event.button !== 0) return;
 
+        stopPlayback(editor);
+
         const { x, y } = getCoordinates(event);
 
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -95,6 +98,8 @@ export function DrawingCanvas({
             return;
         }
 
+        stopPlayback(editor);
+
         const { x, y } = getCoordinates(event);
 
         editor.onMouseMove(x, y);
@@ -112,6 +117,7 @@ export function DrawingCanvas({
         const editor = editorRef.current;
 
         if (editor) {
+            stopPlayback(editor);
             const { x, y } = getCoordinates(event);
 
             editor.onMouseUp(x, y);
