@@ -67,6 +67,7 @@ class Editor {
         bool isOnionMode() const;      
         
         Canvas render();
+        Canvas render(int index) const;
 
         void goToFrame(int index);
         void selectLayer(int index);
@@ -118,5 +119,7 @@ class Editor {
 
         void requireLoading() const;
         void requireReady() const;
+
+        std::vector<uint8_t> exportFrameRGBA(int frameIndex) const;
 };
 

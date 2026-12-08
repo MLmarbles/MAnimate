@@ -26,6 +26,10 @@ Uint8Array exportRenderRGBA(Editor& editor) {
     return copyRGBA(editor.exportRenderRGBA());
 }
 
+Uint8Array exportFrameRGBA(const Editor& editor, int frameIndex) {
+    return copyRGBA(editor.exportFrameRGBA(frameIndex));
+}
+
 void restoreLayerPixels(Editor& editor, int frameIndex, int layerIndex, Uint8Array data) {
     editor.requireLoading();
     const val uint8Array = val::global("Uint8Array");
@@ -112,5 +116,6 @@ EMSCRIPTEN_BINDINGS(manimate) {
         .function("getLayerRevision", &Editor::getLayerRevision)
         .function("markLayerClean", &Editor::markLayerClean)
         .function("exportLayerRGBA", &exportLayerRGBA)
+        .function("exportFrameRGBA", &exportFrameRGBA)
         .function("exportRenderRGBA", &exportRenderRGBA);
 }

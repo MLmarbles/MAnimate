@@ -278,6 +278,22 @@ Canvas Editor::render() {
     return displayCanvas;
 }
 
+Canvas Editor::render(int index) const {
+    requireReady();
+    Canvas composite = timeline_.getFrame(index).getLayerStack().composite();
+    Canvas displayCanvas(composite.getWidth(), composite.getHeight());
+    displayCanvas.clear(Color{255, 255, 255, 255}.pack());
+
+    for (std::size_t y = 0; y < composite.getHeight(); ++y) {
+        for (std::size_t x = 0; x < composite.getWidth(); ++x) {
+            Color top = Color::unpack(composite.getPixel(x, y));
+            Color bottom = Color::unpack(displayCanvas.getPixel(x, y));
+            displayCanvas.setPixel(x, y, Color::blend(top, bottom, 1.0f).pack());
+        }
+    }
+    return displayCanvas;
+}
+
 void Editor::goToFrame(int index) {
     requireReady();
     activeLayerIndex_ = 0;
@@ -438,4 +454,9 @@ void Editor::requireReady() const {
     if (isLoading_) {
         throw std::logic_error("Editor is still loading");
     }
+}
+
+std::vector<uint8_t> Editor::exportFrameRGBA(int frameIndex) const {
+    requireReady();
+    return render(frameIndex).exportRGBA();
 }
