@@ -15,6 +15,7 @@ interface TimelineProps {
     fps: number;
     onTogglePlayback: () => void;
     onFPSChange: (fps: number) => void;
+    onToggleOnionMode: () => void;
 }
 
 export function Timeline({
@@ -31,7 +32,8 @@ export function Timeline({
     isPlaying,
     fps,
     onTogglePlayback,
-    onFPSChange
+    onFPSChange,
+    onToggleOnionMode
 }: TimelineProps) {
     const isFirstFrame = currentFrameIndex === 0;
     const isLastFrame = currentFrameIndex === frames.length - 1;
@@ -113,6 +115,8 @@ export function Timeline({
                     }
                 />
             </div>
+
+            <button onClick={onToggleOnionMode}>ONION</button>
         </section>
     );
 }

@@ -35,6 +35,7 @@ export function getEditorSnapshot(
         currentFrameIndex,
         frameCount: editor.getFrameCount(),
         isPlaying: editor.isPlaying(),
-        fps: editor.getFPS()
+        fps: editor.getFPS(),
+        isOnionMode: editor.isOnionMode()
     };
 }

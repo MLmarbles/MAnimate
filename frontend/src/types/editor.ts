@@ -16,6 +16,7 @@ export interface EditorSnapshot {
     frameCount: number;
     isPlaying: boolean;
     fps: number;
+    isOnionMode: boolean;
 }
 
 export interface FrameInfo {

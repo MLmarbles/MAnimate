@@ -118,6 +118,7 @@ function App() {
                     fps={snapshot.fps}
                     onTogglePlayback={playback.handleTogglePlayback}
                     onFPSChange={playback.handleFPSChange}
+                    onToggleOnionMode={timelineActions.handleToggleOnionMode}
                 />
         </main>
     );

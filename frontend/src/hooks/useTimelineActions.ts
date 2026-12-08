@@ -87,6 +87,14 @@ export function useTimelineActions (
         synchronize();
     }
 
+    function handleToggleOnionMode() {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        editor.toggleOnionMode();
+        synchronize();
+    }
+
     return {
         handleAddFrame,
         handleDuplicateFrame,
@@ -95,6 +103,7 @@ export function useTimelineActions (
         handleNextFrame,
         handlePreviousFrame,
         handleMoveFrameLeft,
-        handleMoveFrameRight
+        handleMoveFrameRight,
+        handleToggleOnionMode
     };
 }
