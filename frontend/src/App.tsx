@@ -8,6 +8,8 @@ import { Timeline } from "./components/editor/Timeline";
 import { useLayerActions } from "./hooks/useLayerActions"
 import { useTimelineActions } from "./hooks/useTimelineActions";
 import { stopPlayback, usePlayback } from "./hooks/usePlayback";
+import { useFrameThumbnails } from "./hooks/useFrameThumbnails";
+import { useEffect } from "react";
 
 function App() {
     const width = 800;
@@ -24,6 +26,19 @@ function App() {
         synchronize
     } = useEditor(width, height);
 
+    const {
+        thumbnails,
+        initializeThumbnails,
+        updateThumbnail,
+        removeThumbnail
+    } = useFrameThumbnails(editorRef);
+
+    useEffect(() => {
+        if (!isLoading && !error) {
+            initializeThumbnails();
+        }
+    }, [isLoading, error, initializeThumbnails]);
+
     const [selectedTool, setSelectedTool] = useState<Tool>("brush");
 
     function handleUndo() {
@@ -34,6 +49,7 @@ function App() {
 
         editor.undo();
         requestRedraw();
+        updateCurrentThumbnail();
     }
 
     function handleRedo() {
@@ -44,10 +60,29 @@ function App() {
 
         editor.redo();
         requestRedraw();
+        updateCurrentThumbnail();
     }
 
-    const layerActions = useLayerActions(editorRef, refreshSnapshot, synchronize);
-    const timelineActions = useTimelineActions(editorRef, synchronize);
+    function updateCurrentThumbnail() {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        updateThumbnail(editor.getCurrentFrameIndex());
+    }
+
+    function removeCurrentThumbnail() {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        const frameId = editor.getFrameId(
+            editor.getCurrentFrameIndex()
+        );
+
+        removeThumbnail(frameId);
+    }
+
+    const layerActions = useLayerActions(editorRef, refreshSnapshot, synchronize, updateCurrentThumbnail);
+    const timelineActions = useTimelineActions(editorRef, synchronize, updateCurrentThumbnail, removeCurrentThumbnail);
     const playback = usePlayback(
         editorRef,
         snapshot?.isPlaying ?? false,
@@ -87,6 +122,7 @@ function App() {
                     height={height}
                     selectedTool={selectedTool}
                     renderVersion={renderVersion}
+                    onStrokeComplete={updateCurrentThumbnail}
                 />
 
                 <LayerPanel
@@ -119,6 +155,7 @@ function App() {
                     onTogglePlayback={playback.handleTogglePlayback}
                     onFPSChange={playback.handleFPSChange}
                     onToggleOnionMode={timelineActions.handleToggleOnionMode}
+                    thumbnails={thumbnails}
                 />
         </main>
     );

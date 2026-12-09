@@ -16,6 +16,7 @@ interface TimelineProps {
     onTogglePlayback: () => void;
     onFPSChange: (fps: number) => void;
     onToggleOnionMode: () => void;
+    thumbnails: ReadonlyMap<string, string>;
 }
 
 export function Timeline({
@@ -33,7 +34,8 @@ export function Timeline({
     fps,
     onTogglePlayback,
     onFPSChange,
-    onToggleOnionMode
+    onToggleOnionMode,
+    thumbnails
 }: TimelineProps) {
     const isFirstFrame = currentFrameIndex === 0;
     const isLastFrame = currentFrameIndex === frames.length - 1;
@@ -69,13 +71,18 @@ export function Timeline({
             </div>
 
             <div>
-                {frames.map(frame => 
-                    <button 
-                        key={frame.id}
-                        onClick={() => onSelectFrame(frame.index)}
-                    >
-                        {frame.index + 1}
-                    </button>
+                {frames.map(frame => {
+                    const thumbnail = thumbnails.get(frame.id);
+                    
+                    return (
+                        <button 
+                            key={frame.id}
+                            onClick={() => onSelectFrame(frame.index)}
+                        >
+                            {frame.index + 1}
+                            <img src={thumbnail}/>
+                        </button>
+                    )}
                 )}
             </div>
 

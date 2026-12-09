@@ -10,6 +10,8 @@ export function generateFrameThumbnail(
     const pixels = editor.exportFrameRGBA(frameIndex);
 
     const canvas = document.createElement("canvas");
+    canvas.width = editor.getWidth();
+    canvas.height = editor.getHeight();
     const context = canvas.getContext("2d");
 
     if (!context) {
@@ -25,7 +27,9 @@ export function generateFrameThumbnail(
     context.putImageData(imageData, 0, 0)
 
     const thumbnailCanvas = document.createElement("canvas");
-    const thumbnailContext = canvas.getContext("2d");
+    thumbnailCanvas.width = thumbnailWidth;
+    thumbnailCanvas.height = thumbnailHeight;
+    const thumbnailContext = thumbnailCanvas.getContext("2d");
 
     if (!thumbnailContext) {
         throw new Error("scale canvas failed to create");

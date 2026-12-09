@@ -4,7 +4,9 @@ import { stopPlayback } from "./usePlayback.js";
 
 export function useTimelineActions (
     editorRef: RefObject<Editor | null>,
-    synchronize: () => void
+    synchronize: () => void,
+    updateThumbnail: () => void,
+    removeThumbnail: () => void
 ) {
 
     function handleAddFrame() {
@@ -15,6 +17,7 @@ export function useTimelineActions (
 
         editor.addFrame();
         synchronize();
+        updateThumbnail();
     }
 
     function handleDuplicateFrame() {
@@ -25,6 +28,7 @@ export function useTimelineActions (
 
         editor.duplicateFrame();
         synchronize();
+        updateThumbnail();
     }
 
     function handleRemoveFrame() {
@@ -32,7 +36,7 @@ export function useTimelineActions (
         if (!editor || editor.getFrameCount() <= 1) return;
 
         stopPlayback(editor);
-
+        removeThumbnail();
         editor.removeCurrentFrame();
         synchronize();
     }

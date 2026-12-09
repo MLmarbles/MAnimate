@@ -10,6 +10,7 @@ interface DrawingCanvasProps {
     height: number;
     selectedTool: Tool;
     renderVersion: number;
+    onStrokeComplete: () => void;
 }
 
 export function DrawingCanvas({
@@ -17,7 +18,8 @@ export function DrawingCanvas({
     width,
     height,
     selectedTool,
-    renderVersion
+    renderVersion,
+    onStrokeComplete
 }: DrawingCanvasProps) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const activePointer = useRef<number | null>(null);
@@ -128,6 +130,8 @@ export function DrawingCanvas({
         if (event.currentTarget.hasPointerCapture(event.pointerId)) {
             event.currentTarget.releasePointerCapture(event.pointerId);
         }
+
+        onStrokeComplete();
     }
 
     return (

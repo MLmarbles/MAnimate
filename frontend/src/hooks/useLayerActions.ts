@@ -5,7 +5,8 @@ import { stopPlayback } from "./usePlayback.js";
 export function useLayerActions(
     editorRef: RefObject<Editor | null>,
     refreshSnapshot: () => void,
-    synchronize: () => void
+    synchronize: () => void,
+    updateCurrentThumbnail: () => void
 ) {
 
     function handleAddLayer() {
@@ -16,6 +17,7 @@ export function useLayerActions(
 
         editor.addLayer();
         synchronize();
+        updateCurrentThumbnail();
     }
 
     function handleRemoveLayer() {
@@ -26,6 +28,7 @@ export function useLayerActions(
 
         editor.removeCurrentLayer();
         synchronize();
+        updateCurrentThumbnail();
     }
 
     function handleSelectLayer(index: number) {
@@ -63,6 +66,7 @@ export function useLayerActions(
         }
 
         synchronize();
+        updateCurrentThumbnail();
     }
 
     function handleOpacityChange(opacity: number) {
@@ -78,6 +82,7 @@ export function useLayerActions(
 
         editor.changeLayerOpacity(opacity - currentOpacity);
         synchronize();
+        updateCurrentThumbnail();
     }
 
     function handleMoveLayerDown() {
@@ -88,6 +93,7 @@ export function useLayerActions(
 
         editor.moveLayerDown();
         synchronize();
+        updateCurrentThumbnail();
     }
 
     function handleMoveLayerUp() {
@@ -98,6 +104,7 @@ export function useLayerActions(
 
         editor.moveLayerUp();
         synchronize();
+        updateCurrentThumbnail();
     }
 
     return {
