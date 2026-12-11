@@ -11,6 +11,7 @@ interface DrawingCanvasProps {
     selectedTool: Tool;
     renderVersion: number;
     onStrokeComplete: () => void;
+    zoom: number;
 }
 
 export function DrawingCanvas({
@@ -19,7 +20,8 @@ export function DrawingCanvas({
     height,
     selectedTool,
     renderVersion,
-    onStrokeComplete
+    onStrokeComplete,
+    zoom
 }: DrawingCanvasProps) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const activePointer = useRef<number | null>(null);
@@ -145,6 +147,8 @@ export function DrawingCanvas({
             onPointerCancel={handlePointerUp}
             onLostPointerCapture={handlePointerUp}
             style={{
+                width: width * zoom,
+                height: height * zoom,
                 outline: "1px solid gray",
                 touchAction: "none",
                 cursor: "crosshair"

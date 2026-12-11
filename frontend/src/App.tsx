@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useEditor } from "./hooks/useEditor";
 import { DrawingCanvas } from "./components/editor/DrawingCanvas";
 import { Toolbar } from "./components/editor/Toolbar";
@@ -11,6 +11,7 @@ import { stopPlayback, usePlayback } from "./hooks/usePlayback";
 import { useFrameThumbnails } from "./hooks/useFrameThumbnails";
 import { useEffect } from "react";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
+import { useViewport } from "./hooks/useViewport";
 
 function App() {
     const width = 800;
@@ -96,6 +97,12 @@ function App() {
         onRedo: handleRedo
     });
 
+    const viewportRef = useRef<HTMLDivElement>(null);
+    const { zoom, zoomIn, zoomOut, resetZoom } = useViewport(
+        viewportRef,
+        !isLoading && !error
+    );
+
     if (isLoading) {
         return <p>Loading drawing engine...</p>;
     }
@@ -114,6 +121,16 @@ function App() {
                 MAnimate
             </h1>
 
+            <div className="flex items-center gap-2">
+                <button onClick={zoomOut}>−</button>
+
+                <button onClick={resetZoom}>
+                    {Math.round(zoom * 100)}%
+                </button>
+
+                <button onClick={zoomIn}>+</button>
+            </div>
+
             <Toolbar
                 selectedTool={selectedTool}
                 onToolChange={setSelectedTool}
@@ -121,7 +138,7 @@ function App() {
                 onRedo={handleRedo}
             />
 
-            <div className="flex items-start gap-4">
+            <div ref={viewportRef} className="min-w-0 overflow-auto flex items-start gap-4">
                 <DrawingCanvas
                     editorRef={editorRef}
                     width={width}
@@ -129,6 +146,7 @@ function App() {
                     selectedTool={selectedTool}
                     renderVersion={renderVersion}
                     onStrokeComplete={updateCurrentThumbnail}
+                    zoom={zoom}
                 />
 
                 <LayerPanel
