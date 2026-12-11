@@ -10,6 +10,7 @@ import { useTimelineActions } from "./hooks/useTimelineActions";
 import { stopPlayback, usePlayback } from "./hooks/usePlayback";
 import { useFrameThumbnails } from "./hooks/useFrameThumbnails";
 import { useEffect } from "react";
+import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 
 function App() {
     const width = 800;
@@ -89,6 +90,11 @@ function App() {
         snapshot?.fps ?? 12,
         synchronize
     );
+
+    useKeyboardShortcuts({
+        onUndo: handleUndo,
+        onRedo: handleRedo
+    });
 
     if (isLoading) {
         return <p>Loading drawing engine...</p>;
