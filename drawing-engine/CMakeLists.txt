@@ -39,6 +39,7 @@ if(EMSCRIPTEN)
     target_link_options(drawing_engine_web PRIVATE
         --bind
         --no-entry
+        --profiling-funcs
         -sMODULARIZE=1
         -sEXPORT_ES6=1
         -sALLOW_MEMORY_GROWTH=1
