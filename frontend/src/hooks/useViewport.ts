@@ -9,6 +9,13 @@ export function useViewport(
     isReady: boolean
 ) {
     const [zoom, setZoom] = useState(1);
+    
+    const panStart = useRef<{
+        x: number;
+        y: number;
+        scrollLeft: number;
+        scrollTop: number;
+    } | null>(null);
 
     function zoomIn() {
         if (!(zoom+ZOOM_STEP < MIN_ZOOM)) {
@@ -36,6 +43,38 @@ export function useViewport(
 
         const viewport = viewportRef.current;
         if (!viewport) return;
+
+        const handlePointerDown = (event: PointerEvent) => {
+            if (event.button !== 1) return;
+
+            event.preventDefault();
+            panStart.current = {
+                x: event.clientX,
+                y: event.clientY,
+                scrollLeft: viewport.scrollLeft,
+                scrollTop: viewport.scrollTop
+            };
+            viewport.setPointerCapture(event.pointerId);
+        };
+
+        const handlePointerMove = (event: PointerEvent) => {
+            const start = panStart.current;
+            if (!start) return;
+
+            const deltaX = event.clientX - start.x;
+            const deltaY = event.clientY - start.y;
+
+            viewport.scrollLeft = start.scrollLeft - deltaX;
+            viewport.scrollTop = start.scrollTop - deltaY;
+        };
+
+        const handlePointerUp = (event: PointerEvent) => {
+            panStart.current = null;
+
+            if (viewport.hasPointerCapture(event.pointerId)) {
+                viewport.releasePointerCapture(event.pointerId);
+            }
+        };
 
         const handleWheel = (event: WheelEvent) => {
             if (!event.ctrlKey) return;
@@ -70,11 +109,19 @@ export function useViewport(
             setZoom(newZoom);
         };
 
+        viewport.addEventListener("pointerdown", handlePointerDown);
+        viewport.addEventListener("pointermove", handlePointerMove);
+        viewport.addEventListener("pointerup", handlePointerUp);
+        viewport.addEventListener("pointercancel", handlePointerUp);
         viewport.addEventListener("wheel", handleWheel, {
             passive: false
         });
 
         return () => {
+            viewport.removeEventListener("pointerdown", handlePointerDown);
+            viewport.removeEventListener("pointermove", handlePointerMove);
+            viewport.removeEventListener("pointerup", handlePointerUp);
+            viewport.removeEventListener("pointercancel", handlePointerUp);
             viewport.removeEventListener("wheel", handleWheel);
         };
     }, [viewportRef, isReady, zoom]);

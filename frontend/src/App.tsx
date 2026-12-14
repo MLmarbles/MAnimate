@@ -138,7 +138,7 @@ function App() {
                 onRedo={handleRedo}
             />
 
-            <div ref={viewportRef} className="min-w-0 overflow-auto flex items-start gap-4">
+            <div ref={viewportRef} className="h-[60vh] min-w-0 overflow-auto flex items-start gap-4">
                 <DrawingCanvas
                     editorRef={editorRef}
                     width={width}
