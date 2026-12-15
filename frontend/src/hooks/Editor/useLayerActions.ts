@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import type { Editor } from "../engine/wasm/drawing_engine_web.js";
+import type { Editor } from "../../engine/wasm/drawing_engine_web.js";
 import { stopPlayback } from "./usePlayback.js";
 
 export function useLayerActions(

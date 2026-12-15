@@ -2,7 +2,7 @@ import { useEffect, useRef, useCallback } from "react";
 import type { RefObject, PointerEvent } from "react";
 import type { Editor } from "../../engine/wasm/drawing_engine_web.js";
 import type { Tool } from "../../types/editor";
-import { stopPlayback } from "../../hooks/usePlayback.js";
+import { stopPlayback } from "../../hooks/Editor/usePlayback.js";
 
 interface DrawingCanvasProps {
     editorRef: RefObject<Editor | null>;

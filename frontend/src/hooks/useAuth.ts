@@ -1,0 +1,13 @@
+import { useContext } from "react";
+import { AuthContext } from "../contexts/AuthContext";
+
+export function useAuth() {
+
+    const context = useContext(AuthContext);
+
+    if (context === null) {
+        throw new Error("context null");
+    }
+
+    return context;
+}

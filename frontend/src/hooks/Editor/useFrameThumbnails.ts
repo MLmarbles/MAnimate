@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
 import type { RefObject } from "react";
-import type { Editor } from "../engine/wasm/drawing_engine_web.js";
-import { generateFrameThumbnail } from "../engine/thumbnail";
+import type { Editor } from "../../engine/wasm/drawing_engine_web.js";
+import { generateFrameThumbnail } from "../../engine/thumbnail.js";
 
 export function useFrameThumbnails(
     editorRef: RefObject<Editor | null>

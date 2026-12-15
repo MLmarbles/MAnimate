@@ -60,7 +60,8 @@ def login(
         )
 
 @router.get(
-    "/me"
+    "/me",
+    response_model=UserDTO.UserResponse
 )
 def me(
     current_user: User = Depends(get_current_user)
@@ -101,3 +102,20 @@ def refresh(
     )
 
     return token_response
+
+@router.post(
+    "/logout",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def logout(
+    response: Response,
+    refresh_token: str | None = Cookie(default=None),
+    db: Session = Depends(get_db)
+):
+    if refresh_token is not None:
+        UserService.logout(db, refresh_token)
+
+    response.delete_cookie(
+        key="refresh_token",
+        path="/users"
+    )

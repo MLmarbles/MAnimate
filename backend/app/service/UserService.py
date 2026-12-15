@@ -137,3 +137,20 @@ def refresh_session(db: Session, raw_token: str):
         access_token=access_token,
         token_type="bearer"
     ))
+
+def logout(db: Session, raw_token: str):
+    hash_refresh = security.hash_refresh_token(raw_token)
+    refresh = RefreshTokenRepository.get_by_token_hash(db, hash_refresh)
+
+    if refresh is None:
+        return
+
+    if refresh.revoked_at is not None:
+        return
+
+    try:
+        RefreshTokenRepository.update_revoke(db, refresh, datetime.now(timezone.utc))
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise

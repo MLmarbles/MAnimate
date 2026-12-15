@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { loadEngine } from "../engine/loader";
-import { getEditorSnapshot } from "../engine/snapshot";
-import type { Editor } from "../engine/wasm/drawing_engine_web.js";
-import type { EditorSnapshot } from "../types/editor";
+import { loadEngine } from "../../engine/loader.js";
+import { getEditorSnapshot } from "../../engine/snapshot.js";
+import type { Editor } from "../../engine/wasm/drawing_engine_web.js";
+import type { EditorSnapshot } from "../../types/editor.js";
 
 export function useEditor(width: number, height: number) {
     const editorRef = useRef<Editor | null>(null);

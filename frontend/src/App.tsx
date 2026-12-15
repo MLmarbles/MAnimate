@@ -1,17 +1,17 @@
 import { useRef, useState } from "react";
-import { useEditor } from "./hooks/useEditor";
+import { useEditor } from "./hooks/Editor/useEditor";
 import { DrawingCanvas } from "./components/editor/DrawingCanvas";
 import { Toolbar } from "./components/editor/Toolbar";
 import { LayerPanel } from "./components/editor/LayerPanel";
 import type { Tool } from "./types/editor";
 import { Timeline } from "./components/editor/Timeline";
-import { useLayerActions } from "./hooks/useLayerActions"
-import { useTimelineActions } from "./hooks/useTimelineActions";
-import { stopPlayback, usePlayback } from "./hooks/usePlayback";
-import { useFrameThumbnails } from "./hooks/useFrameThumbnails";
+import { useLayerActions } from "./hooks/Editor/useLayerActions"
+import { useTimelineActions } from "./hooks/Editor/useTimelineActions";
+import { stopPlayback, usePlayback } from "./hooks/Editor/usePlayback";
+import { useFrameThumbnails } from "./hooks/Editor/useFrameThumbnails";
 import { useEffect } from "react";
-import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
-import { useViewport } from "./hooks/useViewport";
+import { useKeyboardShortcuts } from "./hooks/Editor/useKeyboardShortcuts";
+import { useViewport } from "./hooks/Editor/useViewport";
 
 function App() {
     const width = 800;
