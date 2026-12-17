@@ -35,3 +35,11 @@ def get_project(db: Session, project_id: int, owner_id: int):
         )
         .first()
     )
+
+def get_projects(db: Session, owner_id: int) -> list[Project]:
+    return (
+        db.query(Project)
+        .filter(Project.owner_id == owner_id)
+        .order_by(Project.updated_at.desc())
+        .all()
+    )

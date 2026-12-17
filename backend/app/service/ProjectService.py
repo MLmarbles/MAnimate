@@ -68,3 +68,8 @@ def get(db: Session, project_id: int, user: User):
         raise ProjectNotFound()
 
     return project
+
+def getAll(db: Session, user: User):
+    projects = ProjectRepository.get_projects(db, user.id)
+
+    return projects

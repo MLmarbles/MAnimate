@@ -77,3 +77,13 @@ def delete_project(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Project not found",
         ) from None
+
+@router.get(
+    "",
+    response_model=list[ProjectDTO.ProjectResponse],
+)
+def get_projects(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return ProjectService.get_all(db, current_user)
