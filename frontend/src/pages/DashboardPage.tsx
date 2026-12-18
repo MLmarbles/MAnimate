@@ -1,7 +1,11 @@
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useProjects } from "../hooks/useProjects";
 import { useAuth } from "../hooks/useAuth";
 import { useState } from "react";
+import CreateProjectForm from "../components/CreateProjectForm";
+import ProjectCard from "../components/ProjectCard";
+import { createProject, deleteProject, updateProject } from "../api/project";
+import type { ProjectCreate, ProjectUpdate } from "../types/project";
 
 export default function DashboardPage() {
     const { projects, isLoading, error, fetchProjects } = useProjects();
@@ -31,32 +35,47 @@ export default function DashboardPage() {
         }
     }
 
+    const navigate = useNavigate();
+
+    async function handleCreate(project: ProjectCreate): Promise<void> {
+        const createdProject = await createProject(project);
+
+        navigate(`/editor/${createdProject.id}`);
+    }
+
+    async function handleChange(project: ProjectUpdate, id: number): Promise<void> {
+        await updateProject(project, id);
+        await fetchProjects();
+    }
+
+    async function handleDelete(id: number): Promise<void> {
+        await deleteProject(id);
+        await fetchProjects();
+    }
+
     return (
         <div>
             <header>
                 <h1>MAnimate</h1>
                 <p>Welcome, {user?.username}</p>
-                <button onClick={handleLogout}>
+                <button onClick={handleLogout} disabled={isLoggingOut}>
                     Logout
                 </button>
+                {logoutError && <p role="alert">{logoutError}</p>}
             </header>
 
             <main>
+                <CreateProjectForm onCreate={handleCreate}/>
                 <h2>My projects</h2>
+                    {isLoading && <p>Loading projects...</p>}
+                    {error && <p role="alert">{error}</p>}
                     {projects.map(project => (
-                        <div key={project.id}>
-                            <Link to={`/editor/${project.id}`}>
-                                <h3>{project.name ?? "Untitled project"}</h3>
-                            </Link>
-
-                            <p>{project.width} × {project.height}</p>
-                            <p>{project.fps} FPS</p>
-                            <p>
-                                Last edited: {
-                                    new Date(project.updated_at).toLocaleString()
-                                }
-                            </p>
-                        </div>
+                        <ProjectCard
+                            key={project.id}
+                            project={project}
+                            onChange={handleChange}
+                            onDelete={handleDelete}
+                        />
                     ))}
             </main>
         </div>
